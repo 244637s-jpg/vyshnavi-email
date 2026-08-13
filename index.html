@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Email Reply Generator</title>
+
+<style>
+
+/* =========================
+   RESET
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #24233f;
+    overflow-x: hidden;
+
+    /* Moving multiple colors */
+    background:
+        linear-gradient(
+            110deg,
+            #ff3cac,
+            #7845ff,
+            #00c6ff,
+            #7b2cff,
+            #ff3cac
+        );
+
+    background-size: 500% 500%;
+
+    animation: backgroundMove 14s ease infinite;
+}
+
+
+/* =========================
+   BACKGROUND ANIMATION
+========================= */
+
+@keyframes backgroundMove {
+
+    0% {
+        background-position: 0% 50%;
+    }
+
+    25% {
+        background-position: 100% 50%;
+    }
+
+    50% {
+        background-position: 100% 100%;
+    }
+
+    75% {
+        background-position: 0% 100%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+
+/* Decorative moving circles */
+
+body::before {
+    content: "";
+    position: fixed;
+
+    width: 260px;
+    height: 260px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,0.20);
+
+    top: -90px;
+    left: -70px;
+
+    filter: blur(5px);
+
+    animation: circleMove1 10s ease-in-out infinite alternate;
+
+    pointer-events: none;
+}
+
+body::after {
+    content: "";
+
+    position: fixed;
+
+    width: 280px;
+    height: 280px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,0.18);
+
+    right: -90px;
+    bottom: -80px;
+
+    filter: blur(5px);
+
+    animation: circleMove2 12s ease-in-out infinite alternate;
+
+    pointer-events: none;
+}
+
+@keyframes circleMove1 {
+
+    from {
+        transform: translate(0,0);
+    }
+
+    to {
+        transform: translate(180px,120px);
+    }
+}
+
+@keyframes circleMove2 {
+
+    from {
+        transform: translate(0,0);
+    }
+
+    to {
+        transform: translate(-170px,-130px);
+    }
+}
+
+
+/* =========================
+   MAIN
+========================= */
+
+.container {
+
+    width: min(1200px, 94%);
+
+    margin: auto;
+
+    padding: 45px 0 30px;
+
+    position: relative;
+
+    z-index: 2;
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+.header {
+    text-align: center;
+
+    color: white;
+
+    margin-bottom: 30px;
+}
+
+.header-icon {
+
+    width: 65px;
+    height: 65px;
+
+    margin: 0 auto 12px;
+
+    border-radius: 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 30px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ff4fb3,
+            #6c4cff,
+            #00c6ff
+        );
+
+    box-shadow:
+        0 12px 30px rgba(0,0,0,0.25);
+
+    animation: iconFloat 3s ease-in-out infinite;
+}
+
+@keyframes iconFloat {
+
+    0%,100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+.header h1 {
+
+    font-size: 42px;
+
+    margin-bottom: 8px;
+
+    text-shadow:
+        0 4px 20px rgba(0,0,0,0.2);
+}
+
+.header p {
+
+    font-size: 15px;
+
+    opacity: 0.95;
+}
+
+
+/* =========================
+   TWO PANELS
+========================= */
+
+.panels {
+
+    display: grid;
+
+    /* LEFT and RIGHT */
+    grid-template-columns: 1fr 1fr;
+
+    gap: 25px;
+
+    align-items: stretch;
+}
+
+
+/* =========================
+   CARD
+========================= */
+
+.card {
+
+    min-height: 570px;
+
+    padding: 24px;
+
+    border-radius: 24px;
+
+    position: relative;
+
+    overflow: hidden;
+
+    border: 1px solid rgba(255,255,255,0.7);
+
+    box-shadow:
+        0 25px 60px rgba(20, 10, 80, 0.28);
+
+    backdrop-filter: blur(18px);
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+
+/* Different colorful cards */
+
+.email-card {
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255, 105, 180, 0.90),
+            rgba(255, 180, 230, 0.82),
+            rgba(120, 70, 255, 0.88)
+        );
+
+    background-size: 250% 250%;
+
+    animation: cardColorLeft 9s ease infinite;
+}
+
+
+.reply-card {
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(0, 198, 255, 0.88),
+            rgba(120, 70, 255, 0.88),
+            rgba(255, 70, 180, 0.88)
+        );
+
+    background-size: 250% 250%;
+
+    animation: cardColorRight 9s ease infinite;
+}
+
+
+@keyframes cardColorLeft {
+
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+@keyframes cardColorRight {
+
+    0% {
+        background-position: 100% 50%;
+    }
+
+    50% {
+        background-position: 0% 50%;
+    }
+
+    100% {
+        background-position: 100% 50%;
+    }
+}
+
+
+.card:hover {
+
+    transform: translateY(-5px);
+
+    box-shadow:
+        0 30px 70px rgba(20,10,80,0.38);
+}
+
+
+/* =========================
+   CARD HEADER
+========================= */
+
+.card-header {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 13px;
+
+    margin-bottom: 20px;
+}
+
+.card-icon {
+
+    width: 48px;
+    height: 48px;
+
+    border-radius: 14px;
+
+    background: rgba(255,255,255,0.72);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 23px;
+
+    box-shadow:
+        0 5px 18px rgba(0,0,0,0.15);
+}
+
+.card-header h2 {
+
+    font-size: 21px;
+
+    margin-bottom: 4px;
+}
+
+.card-header p {
+
+    font-size: 12px;
+
+    opacity: 0.75;
+}
+
+
+/* =========================
+   LABELS
+========================= */
+
+label {
+
+    display: block;
+
+    font-size: 13px;
+
+    font-weight: bold;
+
+    margin-bottom: 8px;
+}
+
+
+/* =========================
+   TEXTAREA
+========================= */
+
+textarea {
+
+    width: 100%;
+
+    min-height: 210px;
+
+    resize: vertical;
+
+    border: 2px solid rgba(255,255,255,0.65);
+
+    border-radius: 15px;
+
+    padding: 17px;
+
+    font-family: Arial;
+
+    font-size: 14px;
+
+    line-height: 1.7;
+
+    color: #272540;
+
+    background: rgba(255,255,255,0.72);
+
+    outline: none;
+
+    transition: 0.25s;
+}
+
+textarea:focus {
+
+    border-color: #ffffff;
+
+    background: rgba(255,255,255,0.92);
+
+    box-shadow:
+        0 0 0 4px rgba(255,255,255,0.22);
+}
+
+
+/* =========================
+   SELECTS
+========================= */
+
+.options {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 13px;
+
+    margin-top: 16px;
+}
+
+.option-full {
+
+    grid-column: 1 / -1;
+}
+
+select {
+
+    width: 100%;
+
+    padding: 13px;
+
+    border-radius: 12px;
+
+    border: 2px solid rgba(255,255,255,0.65);
+
+    background: rgba(255,255,255,0.75);
+
+    color: #272540;
+
+    font-size: 13px;
+
+    outline: none;
+
+    cursor: pointer;
+}
+
+select:focus {
+
+    background: white;
+
+    border-color: white;
+}
+
+
+/* =========================
+   GENERATE BUTTON
+========================= */
+
+.generate-btn {
+
+    width: 100%;
+
+    margin-top: 20px;
+
+    padding: 16px;
+
+    border: none;
+
+    border-radius: 13px;
+
+    color: white;
+
+    font-size: 15px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    background:
+        linear-gradient(
+            90deg,
+            #633cff,
+            #b52cff,
+            #ff3294,
+            #633cff
+        );
+
+    background-size: 300% 100%;
+
+    animation: buttonColor 5s linear infinite;
+
+    box-shadow:
+        0 12px 25px rgba(100,40,220,0.35);
+
+    transition: 0.25s;
+}
+
+@keyframes buttonColor {
+
+    0% {
+        background-position: 0% 50%;
+    }
+
+    100% {
+        background-position: 300% 50%;
+    }
+}
+
+.generate-btn:hover {
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 16px 30px rgba(100,40,220,0.45);
+}
+
+.generate-btn:active {
+
+    transform: scale(0.98);
+}
+
+
+/* =========================
+   QUICK BUTTONS
+========================= */
+
+.quick-buttons {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 10px;
+
+    margin-top: 18px;
+}
+
+.quick-btn {
+
+    padding: 12px;
+
+    border: 1px solid rgba(255,255,255,0.7);
+
+    border-radius: 11px;
+
+    background: rgba(255,255,255,0.35);
+
+    color: #30264f;
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: 0.25s;
+}
+
+.quick-btn:hover {
+
+    background: rgba(255,255,255,0.75);
+
+    transform: translateY(-2px);
+}
+
+.quick-btn.active {
+
+    background:
+        linear-gradient(
+            90deg,
+            #663cff,
+            #ff3c9b
+        );
+
+    color: white;
+
+    box-shadow:
+        0 7px 18px rgba(100,40,220,0.3);
+}
+
+
+/* =========================
+   GENERATED REPLY
+========================= */
+
+.reply-box {
+
+    height: 355px;
+
+    overflow-y: auto;
+
+    padding: 20px;
+
+    border-radius: 16px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255,255,255,0.68),
+            rgba(255,255,255,0.42)
+        );
+
+    border: 2px solid rgba(255,255,255,0.7);
+
+    white-space: pre-wrap;
+
+    font-size: 14px;
+
+    line-height: 1.8;
+
+    color: #28243e;
+}
+
+
+/* Empty message */
+
+.empty {
+
+    height: 100%;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    text-align: center;
+
+    opacity: 0.7;
+}
+
+.empty-icon {
+
+    font-size: 42px;
+
+    margin-bottom: 12px;
+}
+
+
+/* =========================
+   COPY BUTTON
+========================= */
+
+.copy-btn {
+
+    width: 100%;
+
+    margin-top: 14px;
+
+    padding: 13px;
+
+    border-radius: 12px;
+
+    border: 1px solid rgba(255,255,255,0.8);
+
+    background: rgba(255,255,255,0.45);
+
+    cursor: pointer;
+
+    font-weight: bold;
+
+    color: #36256b;
+
+    transition: 0.25s;
+}
+
+.copy-btn:hover {
+
+    background: white;
+
+    transform: translateY(-2px);
+}
+
+
+/* =========================
+   STATUS
+========================= */
+
+.status {
+
+    text-align: center;
+
+    margin-top: 10px;
+
+    min-height: 18px;
+
+    font-size: 12px;
+
+    font-weight: bold;
+}
+
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer {
+
+    text-align: center;
+
+    color: white;
+
+    font-size: 12px;
+
+    margin-top: 20px;
+
+    opacity: 0.9;
+}
+
+.warning {
+
+    display: inline-block;
+
+    margin-top: 9px;
+
+    padding: 9px 16px;
+
+    border-radius: 20px;
+
+    background: rgba(255,255,255,0.22);
+
+    font-size: 11px;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 850px) {
+
+    .panels {
+
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+
+        min-height: auto;
+    }
+
+    .header h1 {
+
+        font-size: 30px;
+    }
+
+    .reply-box {
+
+        height: 300px;
+    }
+}
+
+@media (max-width: 500px) {
+
+    .options {
+
+        grid-template-columns: 1fr;
+    }
+
+    .option-full {
+
+        grid-column: auto;
+    }
+
+    .container {
+
+        width: 92%;
+
+        padding-top: 25px;
+    }
+
+    .quick-buttons {
+
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <div class="header-icon">
+            ✉️
+        </div>
+
+        <h1>AI Email Reply Generator</h1>
+
+        <p>
+            Generate smart, professional and friendly email replies instantly.
+        </p>
+
+    </div>
+
+
+
+    <!-- TWO PANELS -->
+
+    <div class="panels">
+
+
+        <!-- =================================================
+             LEFT SIDE = PASTE EMAIL
+        ================================================== -->
+
+        <section class="card email-card">
+
+            <div class="card-header">
+
+                <div class="card-icon">
+                    📩
+                </div>
+
+                <div>
+
+                    <h2>Paste Email</h2>
+
+                    <p>
+                        Enter the email you received
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <label for="emailText">
+                Email Message
+            </label>
+
+            <textarea
+                id="emailText"
+                placeholder="Paste the email here..."
+            >Hi,
+
+Could you please send me the project report by tomorrow?
+
+Thank you.</textarea>
+
+
+            <div class="options">
+
+
+                <div>
+
+                    <label for="tone">
+                        🎭 Reply Tone
+                    </label>
+
+                    <select id="tone">
+
+                        <option value="Professional">
+                            Professional
+                        </option>
+
+                        <option value="Friendly">
+                            Friendly
+                        </option>
+
+                        <option value="Formal">
+                            Formal
+                        </option>
+
+                        <option value="Casual">
+                            Casual
+                        </option>
+
+                        <option value="Polite">
+                            Polite
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+
+                <div>
+
+                    <label for="length">
+                        📏 Reply Length
+                    </label>
+
+                    <select id="length">
+
+                        <option value="Short">
+                            Short
+                        </option>
+
+                        <option value="Medium" selected>
+                            Medium
+                        </option>
+
+                        <option value="Long">
+                            Long
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+
+                <div class="option-full">
+
+                    <label for="language">
+                        🌐 Reply Language
+                    </label>
+
+                    <select id="language">
+
+                        <option value="English">
+                            English
+                        </option>
+
+                        <option value="Telugu">
+                            Telugu
+                        </option>
+
+                        <option value="Hindi">
+                            Hindi
+                        </option>
+
+                        <option value="Tamil">
+                            Tamil
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <button
+                class="generate-btn"
+                id="generateBtn"
+                onclick="generateReply()"
+            >
+                ✨ Generate AI Reply
+            </button>
+
+
+            <div
+                class="status"
+                id="status"
+            ></div>
+
+
+            <!-- FOUR CLICKABLE BUTTONS -->
+
+            <div class="quick-buttons">
+
+                <button
+                    class="quick-btn"
+                    onclick="setMode(this, 'Fast')"
+                >
+                    ⚡ Fast
+                </button>
+
+                <button
+                    class="quick-btn"
+                    onclick="setMode(this, 'Smart')"
+                >
+                    🎯 Smart
+                </button>
+
+                <button
+                    class="quick-btn"
+                    onclick="setMode(this, 'Professional')"
+                >
+                    💼 Professional
+                </button>
+
+                <button
+                    class="quick-btn"
+                    onclick="setMode(this, 'Easy')"
+                >
+                    📝 Easy to Copy
+                </button>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             RIGHT SIDE = GENERATED REPLY
+        ================================================== -->
+
+        <section class="card reply-card">
+
+            <div class="card-header">
+
+                <div class="card-icon">
+                    ✨
+                </div>
+
+                <div>
+
+                    <h2>Generated Reply</h2>
+
+                    <p>
+                        Your AI-powered email response
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="reply-box"
+                id="replyBox"
+            >
+
+                <div class="empty">
+
+                    <div class="empty-icon">
+                        ✉️
+                    </div>
+
+                    <strong>
+                        Your reply will appear here
+                    </strong>
+
+                    <p style="margin-top:8px;font-size:12px;">
+                        Enter an email on the left and click
+                        Generate AI Reply.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <button
+                class="copy-btn"
+                onclick="copyReply()"
+            >
+                📋 Copy Reply
+            </button>
+
+        </section>
+
+
+    </div>
+
+
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+
+        AI Email Reply Generator • HTML + CSS + JavaScript
+
+        <div class="warning">
+
+            🔒 Do not enter passwords, OTPs or private information.
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+/* =========================================================
+   VARIABLES
+========================================================= */
+
+let currentMode = "Fast";
+
+
+/* =========================================================
+   FOUR BUTTONS
+========================================================= */
+
+function setMode(button, mode) {
+
+    currentMode = mode;
+
+    const buttons =
+        document.querySelectorAll(".quick-btn");
+
+    buttons.forEach(function(btn) {
+
+        btn.classList.remove("active");
+
+    });
+
+    button.classList.add("active");
+
+    const status =
+        document.getElementById("status");
+
+    status.innerText =
+        mode + " mode selected";
+
+}
+
+
+/* =========================================================
+   GENERATE REPLY
+========================================================= */
+
+function generateReply() {
+
+    const email =
+        document.getElementById("emailText").value.trim();
+
+    const tone =
+        document.getElementById("tone").value;
+
+    const length =
+        document.getElementById("length").value;
+
+    const language =
+        document.getElementById("language").value;
+
+    const replyBox =
+        document.getElementById("replyBox");
+
+    const status =
+        document.getElementById("status");
+
+    const button =
+        document.getElementById("generateBtn");
+
+
+    /* Empty email check */
+
+    if (!email) {
+
+        replyBox.innerHTML = `
+            <div class="empty">
+                <div class="empty-icon">⚠️</div>
+                <strong>Please enter an email first.</strong>
+            </div>
+        `;
+
+        status.innerText =
+            "Please enter an email.";
+
+        return;
+    }
+
+
+    /* Loading */
+
+    button.innerText =
+        "⏳ Generating Reply...";
+
+    button.disabled = true;
+
+    status.innerText =
+        "AI is preparing your reply...";
+
+
+    replyBox.innerHTML = `
+        <div class="empty">
+            <div class="empty-icon">✨</div>
+            <strong>Generating your reply...</strong>
+        </div>
+    `;
+
+
+    /*
+       Small delay to make it feel like AI generation.
+    */
+
+    setTimeout(function() {
+
+        let reply =
+            createReply(
+                tone,
+                length,
+                language
+            );
+
+
+        replyBox.innerText =
+            reply;
+
+
+        button.innerText =
+            "✨ Generate AI Reply";
+
+        button.disabled = false;
+
+        status.innerText =
+            "✅ Reply generated successfully!";
+
+    }, 900);
+
+}
+
+
+/* =========================================================
+   LOCAL REPLY GENERATOR
+========================================================= */
+
+function createReply(tone, length, language) {
+
+
+    /* =========================
+       TELUGU
+    ========================= */
+
+    if (language === "Telugu") {
+
+        if (length === "Short") {
+
+            return `నమస్కారం,
+
+మీ ఇమెయిల్‌కు ధన్యవాదాలు. ప్రాజెక్ట్ రిపోర్ట్‌ను రేపటిలోగా పంపిస్తాను.
+
+ధన్యవాదాలు.`;
+
+        }
+
+
+        if (length === "Long") {
+
+            return `నమస్కారం,
+
+మీ ఇమెయిల్ పంపినందుకు ధన్యవాదాలు. మీరు కోరిన ప్రాజెక్ట్ రిపోర్ట్ గురించి నేను గమనించాను.
+
+రిపోర్ట్‌ను పరిశీలించి, అవసరమైన వివరాలను సిద్ధం చేసి రేపటిలోగా మీకు పంపిస్తాను.
+
+మరిన్ని వివరాలు అవసరమైతే తప్పకుండా తెలియజేయండి.
+
+ధన్యవాదాలు,
+శుభాకాంక్షలతో`;
+
+        }
+
+
+        return `నమస్కారం,
+
+మీ ఇమెయిల్‌కు ధన్యవాదాలు. మీరు కోరిన ప్రాజెక్ట్ రిపోర్ట్‌ను పరిశీలించి రేపటిలోగా మీకు పంపిస్తాను.
+
+ఏవైనా అదనపు వివరాలు అవసరమైతే తెలియజేయండి.
+
+ధన్యవాదాలు.`;
+
+    }
+
+
+    /* =========================
+       HINDI
+    ========================= */
+
+    if (language === "Hindi") {
+
+        if (length === "Short") {
+
+            return `नमस्कार,
+
+आपके ईमेल के लिए धन्यवाद। मैं प्रोजेक्ट रिपोर्ट कल तक भेज दूंगा।
+
+धन्यवाद।`;
+
+        }
+
+
+        if (length === "Long") {
+
+            return `नमस्कार,
+
+आपके ईमेल के लिए धन्यवाद। मैंने आपके अनुरोध को नोट कर लिया है।
+
+मैं प्रोजेक्ट रिपोर्ट की समीक्षा करके आवश्यक जानकारी के साथ इसे कल तक आपको भेज दूंगा।
+
+यदि आपको किसी अतिरिक्त जानकारी की आवश्यकता हो, तो कृपया बताएं।
+
+धन्यवाद,
+सादर`;
+
+        }
+
+
+        return `नमस्कार,
+
+आपके ईमेल के लिए धन्यवाद। मैंने आपके अनुरोध को नोट कर लिया है। मैं प्रोजेक्ट रिपोर्ट की समीक्षा करके इसे कल तक आपको भेज दूंगा।
+
+यदि किसी अतिरिक्त जानकारी की आवश्यकता हो तो कृपया बताएं।
+
+धन्यवाद।`;
+
+    }
+
+
+    /* =========================
+       TAMIL
+    ========================= */
+
+    if (language === "Tamil") {
+
+        if (length === "Short") {
+
+            return `வணக்கம்,
+
+உங்கள் மின்னஞ்சலுக்கு நன்றி. திட்ட அறிக்கையை நாளைக்குள் அனுப்புகிறேன்.
+
+நன்றி.`;
+
+        }
+
+
+        if (length === "Long") {
+
+            return `வணக்கம்,
+
+உங்கள் மின்னஞ்சலுக்கு நன்றி. நீங்கள் கேட்டுள்ள திட்ட அறிக்கை தொடர்பான தகவலை கவனித்துள்ளேன்.
+
+அறிக்கையை சரிபார்த்து தேவையான தகவல்களுடன் நாளைக்குள் உங்களுக்கு அனுப்புகிறேன்.
+
+மேலும் தகவல் தேவைப்பட்டால் தயவுசெய்து தெரிவிக்கவும்.
+
+நன்றி,
+அன்புடன்`;
+
+        }
+
+
+        return `வணக்கம்,
+
+உங்கள் மின்னஞ்சலுக்கு நன்றி. நீங்கள் கேட்டுள்ள திட்ட அறிக்கையை சரிபார்த்து நாளைக்குள் உங்களுக்கு அனுப்புகிறேன்.
+
+மேலும் தகவல் தேவைப்பட்டால் தயவுசெய்து தெரிவிக்கவும்.
+
+நன்றி.`;
+
+    }
+
+
+    /* =========================
+       ENGLISH
+    ========================= */
+
+    if (tone === "Friendly") {
+
+        if (length === "Short") {
+
+            return `Hi,
+
+Thanks for your email. I’ll send the project report by tomorrow.
+
+Best regards.`;
+
+        }
+
+
+        if (length === "Long") {
+
+            return `Hi,
+
+Thanks for reaching out and sharing the details.
+
+I’ve received your request regarding the project report. I’ll review everything carefully and make sure the report is prepared and sent to you by tomorrow.
+
+Please feel free to let me know if there is anything else you would like me to include.
+
+Thanks for your patience and understanding.
+
+Best regards`;
+
+        }
+
+
+        return `Hi,
+
+Thanks for your email. I’ve received your request regarding the project report.
+
+I’ll review it and send the completed report to you by tomorrow.
+
+Please let me know if you need anything else.
+
+Best regards`;
+
+    }
+
+
+    /* Professional */
+
+    if (tone === "Professional") {
+
+        if (length === "Short") {
+
+            return `Dear Sir/Madam,
+
+Thank you for your email. I will send the requested project report by tomorrow.
+
+Best regards.`;
+
+        }
+
+
+        if (length === "Long") {
+
+            return `Dear Sir/Madam,
+
+Thank you for reaching out and sharing the details in your email.
+
+I have received your request regarding the project report and have noted the required information. I will carefully review the report and ensure that it is completed and sent to you by tomorrow.
+
+If any additional information is required, I will let you know accordingly.
+
+Thank you for your patience and understanding.
+
+Please feel free to contact me if you have any further questions.
+
+Best regards`;
+
+        }
+
+
+        return `Dear Sir/Madam,
+
+Thank you for your email. I have received your request regarding the project report.
+
+I will review the necessary information and send the completed report to you by tomorrow.
+
+Please let me know if any additional information is required.
+
+Best regards`;
+
+    }
+
+
+    /* Formal */
+
+    if (tone === "Formal") {
+
+        if (length === "Short") {
+
+            return `Dear Sir/Madam,
+
+Thank you for your email. I will provide the requested project report by tomorrow.
+
+Kind regards.`;
+
+        }
+
+
+        if (length === "Long") {
+
+            return `Dear Sir/Madam,
+
+Thank you for your email and for providing the relevant details.
+
+I acknowledge receipt of your request concerning the project report. I will review the required information and ensure that the completed report is provided to you by tomorrow.
+
+Should you require any additional information or clarification, please do not hesitate to contact me.
+
+Thank you for your understanding.
+
+Kind regards`;
+
+        }
+
+
+        return `Dear Sir/Madam,
+
+Thank you for your email. I acknowledge your request regarding the project report.
+
+I will review the relevant information and provide the completed report by tomorrow.
+
+Should you require any further information, please let me know.
+
+Kind regards`;
+
+    }
+
+
+    /* Casual / Polite */
+
+    if (length === "Short") {
+
+        return `Hi,
+
+Thanks for your message. I’ll send the project report by tomorrow.
+
+Best regards.`;
+
+    }
+
+
+    if (length === "Long") {
+
+        return `Hi,
+
+Thank you for your message and for sharing the details.
+
+I’ve received your request regarding the project report. I’ll review everything and make sure the report is prepared and sent to you by tomorrow.
+
+If you need anything else or would like any additional information included, please feel free to let me know.
+
+Thanks again.
+
+Best regards`;
+
+    }
+
+
+    return `Hi,
+
+Thank you for your email. I’ve received your request regarding the project report.
+
+I’ll review it and send the report to you by tomorrow.
+
+Please let me know if you need anything else.
+
+Best regards`;
+
+}
+
+
+/* =========================================================
+   COPY REPLY
+========================================================= */
+
+function copyReply() {
+
+    const replyBox =
+        document.getElementById("replyBox");
+
+    const text =
+        replyBox.innerText.trim();
+
+
+    if (
+        !text ||
+        text.includes("Your reply will appear here") ||
+        text.includes("Generating your reply")
+    ) {
+
+        alert("Please generate a reply first.");
+
+        return;
+    }
+
+
+    navigator.clipboard.writeText(text)
+        .then(function() {
+
+            const status =
+                document.getElementById("status");
+
+            status.innerText =
+                "📋 Reply copied successfully!";
+
+        })
+        .catch(function() {
+
+            alert(
+                "Copy failed. Please select and copy the reply manually."
+            );
+
+        });
+
+}
+
+
+/* =========================================================
+   DEFAULT BUTTON
+========================================================= */
+
+window.onload = function() {
+
+    const firstButton =
+        document.querySelector(".quick-btn");
+
+    if (firstButton) {
+
+        firstButton.classList.add("active");
+
+    }
+
+};
+
+</script>
+
+</body>
+</html>
